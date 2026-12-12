@@ -24,3 +24,7 @@ Where does a player change the signal? Was the change intended? What actually re
 **A result applies to one observation point and one tested configuration.** Buffer identity does not prove wire identity. A digital capture does not measure the DAC’s analog output.
 
 [Protocol 0.1](docs/method.md#english-commands) · [Run record](docs/run-record.md) · [Roadmap](docs/roadmap.md#english-summary) · [Documentation checkpoint](CHECKPOINT.md)
+
+[JSON run passport](docs/open/passport.en.md) · [First P3 bench card](docs/open/p3-bench.en.md)
+
+[JOINT-001: continuous track boundary](docs/open/joint.en.md)
