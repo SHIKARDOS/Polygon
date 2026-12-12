@@ -1,0 +1,46 @@
+{
+  "schema_version": "1.0",
+  "run_id": "EXAMPLE-SYNTHETIC",
+  "started_utc": "2026-12-12T00:00:00Z",
+  "protocol": "PURE-001",
+  "tool_revision": "example-only",
+  "setup": {
+    "kind": "SYNTHETIC",
+    "player_build": null,
+    "device_model": null,
+    "os": null,
+    "dac_model": null,
+    "route": null,
+    "point": "P0",
+    "setting_notes": null,
+    "format": {
+      "sample_rate_hz": 48000,
+      "channels": 2,
+      "significant_bits": 24,
+      "container_bits": 24
+    }
+  },
+  "decision_rule": "Example record only: zero differences within the declared comparison interval.",
+  "capture": {
+    "status": "UNKNOWN",
+    "method": null,
+    "completeness": "UNKNOWN",
+    "independent_hardware": false,
+    "positive_control": "NOT_RUN",
+    "negative_control": "NOT_RUN"
+  },
+  "artifacts": {
+    "reference_sha256": null,
+    "capture_sha256": null,
+    "raw_capture_sha256": null,
+    "comparison_json_sha256": null
+  },
+  "comparison": {
+    "verdict": "NOT_RUN",
+    "reference": "UNKNOWN"
+  },
+  "path_result": {
+    "verdict": "NOT_RUN",
+    "reason": "Template example; no player or physical capture was used."
+  }
+}
