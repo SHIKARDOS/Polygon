@@ -1,0 +1,19 @@
+route,significant_bits,sample_rate_hz,planned_repeats_if_supported,status
+Android VULAN,16,44100,3,NOT RUN
+Android VULAN,16,48000,3,NOT RUN
+Android VULAN,16,96000,3,NOT RUN
+Android VULAN,24,44100,3,NOT RUN
+Android VULAN,24,48000,3,NOT RUN
+Android VULAN,24,96000,3,NOT RUN
+Android VULAN,32,44100,3,NOT RUN
+Android VULAN,32,48000,3,NOT RUN
+Android VULAN,32,96000,3,NOT RUN
+Windows WASAPI Exclusive,16,44100,3,NOT RUN
+Windows WASAPI Exclusive,16,48000,3,NOT RUN
+Windows WASAPI Exclusive,16,96000,3,NOT RUN
+Windows WASAPI Exclusive,24,44100,3,NOT RUN
+Windows WASAPI Exclusive,24,48000,3,NOT RUN
+Windows WASAPI Exclusive,24,96000,3,NOT RUN
+Windows WASAPI Exclusive,32,44100,3,NOT RUN
+Windows WASAPI Exclusive,32,48000,3,NOT RUN
+Windows WASAPI Exclusive,32,96000,3,NOT RUN
