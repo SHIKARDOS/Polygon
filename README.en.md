@@ -4,6 +4,8 @@
 
 Protocol **0.1** · SHIKARDOS · [Русский](README.md)
 
+[Roadmap and research map](docs/roadmap.md#english-summary)
+
 POLYGON helps determine where a player changes a signal and verify the effect of a configuration change. It applies to SHIKARDOS and other players whenever output can be captured at a known point.
 
 | Protocol | Question | Criterion |
