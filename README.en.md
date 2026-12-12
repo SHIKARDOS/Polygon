@@ -1,31 +1,26 @@
-# POLYGON
+# SHIKARDOS POLYGON
 
-**A measurement method for digital audio paths**
+![SHIKARDOS POLYGON — a dark-blue engineering plate with orbital traces and four numbered observation points](docs/open/assets/polygon-cover.svg)
 
-Protocol **0.1** · SHIKARDOS · [Русский](README.md)
+**An open engineering lab for digital audio** · [Русский](README.md)
 
-[Roadmap and research map](docs/roadmap.md#english-summary)
+Where does a player change the signal? Was the change intended? What actually reached the digital output? POLYGON turns those questions into experiments another engineer can repeat. The method is not limited to one player.
 
-POLYGON helps determine where a player changes a signal and verify the effect of a configuration change. It applies to SHIKARDOS and other players whenever output can be captured at a known point.
+- **[01 · Run an experiment](docs/open/experiments.en.md)** — PCM identity and track transitions.
+- **[02 · Understand the method](docs/open/architecture.en.md)** — P0–P3, mathematics and 12 principles.
+- **[03 · Explore the research map](docs/open/research.en.md)** — 22 grains and 231 assessments.
+- **[04 · Inspect the evidence](docs/open/evidence.en.md)** — findings, limits and upcoming experiments.
 
-| Protocol | Question | Criterion |
+## What you can verify today
+
+| Protocol 0.1 | Question | Current state |
 |---|---|---|
-| **PURE-001** | Does the path preserve PCM with processing disabled? | Every sample in the declared comparison region matches. |
-| **GAIN-001** | Does loudness correction arrive at the quiet-to-loud track boundary? | The first windows match the settled level and the two tracks reach similar levels. |
+| **PURE-001** | Does PCM match the reference at the stated observation point? | Fixture generator and comparator work on synthetic 24-bit / 48 kHz stereo PCM. |
+| **GAIN-001** | Was level correction applied at the track boundary? | Pilot RMS-window comparison is runnable. It is a quick indicator, not full transition analysis. |
+| **Physical P3** | Which samples actually crossed a particular digital link? | No public player measurement bundle yet. A diagram and protocol do not replace an independent capture. |
 
-## Run an experiment
+![Signal flow P0 → P1 → P2 → P3, with an evidence boundary between the software buffer and the physical digital link](docs/open/assets/audio-path.svg)
 
-1. Record the player build, device, output route, format, settings and capture point.
-2. Generate synthetic fixtures with Python 3.10+.
+**A result applies to one observation point and one tested configuration.** Buffer identity does not prove wire identity. A digital capture does not measure the DAC’s analog output.
 
-   ```sh
-   python polygon.py generate signals
-   ```
-
-3. Start with a controlled digital capture. Use a known safe listening level. Check positive and negative controls before making a claim about a player.
-4. For PURE, compare the complete reference between the START and END markers. For GAIN, record the quiet track followed by the loud track, mark the capture frame where the loud track starts, and run the window comparison.
-5. Preserve source files, the capture, configuration and the comparator's JSON. Change one setting and repeat.
-
-**P0** is the reference, **P1** the decoder output, **P2** the buffer before output, **P3** a capture of the physical digital line. Name loopback captures separately. A software capture cannot establish what reached the digital line, and a digital capture cannot establish the quality of an analog output.
-
-See [protocol instructions](docs/method.md#english-commands) and the [run record](docs/run-record.md). This release ships fixtures and a comparator. It includes no measured results for any player.
+[Protocol 0.1](docs/method.md#english-commands) · [Run record](docs/run-record.md) · [Roadmap](docs/roadmap.md#english-summary) · [Documentation checkpoint](CHECKPOINT.md)

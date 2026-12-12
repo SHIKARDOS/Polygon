@@ -1,0 +1,23 @@
+id,field_ru,original_function_ru,source_document,public_reference
+G01,Audio Precision,Сравнение исходного и полученного сигналов,POLYGON-ZERNO-001,
+G02,Цифровая обработка сигналов,Математический анализ отклонений,POLYGON-ZERNO-001,
+G03,Метрология,Оценка достоверности и неопределённости измерения,POLYGON-ZERNO-001,
+G04,Теория систем,Декомпозиция сложного тракта,POLYGON-ZERNO-001,
+G05,Информатика,Локализация источника ошибки,POLYGON-ZERNO-001,
+G06,Теория информации,Контроль целостности данных,POLYGON-ZERNO-001,
+G07,Экспериментальная наука,Независимое воспроизведение,POLYGON-ZERNO-001,
+G08,Авиационная диагностика,Последовательный контроль подсистем,POLYGON-ZERNO-001,
+G09,Психоакустика,Оценка воспринимаемой значимости изменений,POLYGON-ZERNO-001,
+G10,SHIKARDOS ORBITAL,Исследование взаимодействия параметров,POLYGON-ZERNO-001,
+G11,SHIKARDOS «Сторожа»,Предотвращение повторного возникновения ошибок,POLYGON-ZERNO-001,
+G12,Эволюционные системы,Совершенствование через обратную связь,POLYGON-ZERNO-001,
+G13,Audio Precision,эталон с заранее известным значением каждого отсчёта,POLYGON-ZERNO-002,https://www.audioprecision.com/news/more-about-bit-accurate-measurements
+G14,NIST — метрологическая прослеживаемость,документированная связь измерения с эталоном,POLYGON-ZERNO-002,https://www.nist.gov/metrology/metrological-traceability
+G15,NIST — неопределённость измерений,определение границ достоверности результата,POLYGON-ZERNO-002,https://www.nist.gov/itl/sed/topic-areas/measurement-uncertainty
+G16,OpenTelemetry,сквозная идентификация процесса и взаимосвязей его стадий,POLYGON-ZERNO-002,https://opentelemetry.io/docs/specs/otel/trace/data-model/
+G17,ACM — Artifact Evaluation,независимая проверка результатов с использованием предоставленных артефактов,POLYGON-ZERNO-002,https://sigir.org/general-information/acm-sigir-artifact-badging/
+G18,NASA — FIAT,Контролируемое внесение ошибок для проверки диагностической системы,POLYGON-ZERNO-002,https://ntrs.nasa.gov/citations/19900050571
+G19,W3C PROV,Документирование происхождения каждого доказательства,POLYGON-ZERNO-002,https://www.w3.org/TR/prov-dm/
+G20,NIST — Design of Experiments,Разделение влияния исследуемых факторов,POLYGON-ZERNO-002,https://www.itl.nist.gov/div898/handbook/pri/section3/pri3.htm
+G21,NIST — Metamorphic Testing,Проверка закономерностей между результатами связанных испытаний,POLYGON-ZERNO-002,https://www.nist.gov/publications/metamorphic-testing-cybersecurity
+G22,NASA — AIRLAB,Определение границ диагностического покрытия,POLYGON-ZERNO-002,https://ntrs.nasa.gov/citations/19880011511

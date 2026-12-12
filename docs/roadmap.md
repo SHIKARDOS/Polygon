@@ -13,7 +13,7 @@
 
 ## Карта исследовательских направлений
 
-Внутренний POLYGON-ZERNO-004 содержит 22 направления и 231 парную экспертную оценку. Ниже — их предметная карта. Парные оценки остаются исследовательским материалом; карта перечисляет области работы.
+POLYGON-ZERNO-004 содержит 22 направления и 231 парную инженерную оценку. Открытая версия: [легенда, матрица и исходные пояснения](open/research.md). Это исследовательские оценки, а не измерения.
 
 - **Сигнал и измерение:** G01 сравнение входа и выхода, G02 анализ отклонений, G03 достоверность и неопределённость, G13 эталон с известными отсчётами, G14 связь измерения с эталоном, G15 границы вывода.
 - **Тракт и диагностика:** G04 декомпозиция, G05 локализация нарушения, G08 проверка стадий по порядку, G16 сквозная связь стадий, G18 внесение контрольных ошибок, G22 границы покрытия.
@@ -22,4 +22,4 @@
 
 ## English summary
 
-POLYGON 0.1 ships two runnable pilots and synthetic controls. Planned milestones are an Android player run, an independently captured digital line at P3, a format and route matrix, separate DSP and transition protocols, and replicated measurements of uncertainty and audibility. The underlying research maps 22 directions and 231 conceptual pair assessments. These assessments remain part of the research archive.
+POLYGON 0.1 ships two runnable pilots and synthetic controls. Planned milestones are an Android player run, an independently captured digital line at P3, a format and route matrix, separate DSP and transition protocols, and replicated measurements of uncertainty and audibility. The underlying research maps 22 directions and 231 conceptual pair assessments. See the [open matrix, registry and assessment notes](open/research.en.md). They are conceptual, not measurements.
