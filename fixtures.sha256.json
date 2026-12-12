@@ -1,0 +1,19 @@
+{
+  "version": "0.1",
+  "protocol": "FIXTURES",
+  "verdict": "GENERATED",
+  "files": {
+    "pure.wav": {
+      "wav_sha256": "32059afb683676896c093791005d904ce991aea31a6266b2b58c0b71cef8ce81",
+      "pcm_le32_sha256": "7c6ba2a1a75248fe328ed0d5c00128b2f8b051908b9ea31390e77a30d1a6b8e6"
+    },
+    "quiet.wav": {
+      "wav_sha256": "06adccbe0229ca7904b95cbc1fe7a4b2678d58a61282318b71fd06ad95ca71bd",
+      "pcm_le32_sha256": "311d94fd0d67a29dee788ebb7c4363243dc7503e531260a5b9242b013321d7af"
+    },
+    "loud.wav": {
+      "wav_sha256": "b50f304a9624123ddea912db5051b426b4dbc83493e52cfee339fc8de933538b",
+      "pcm_le32_sha256": "579dcc2c6022db8356af72386e33b3a77f13c9744aba167997a56a562da0b5f7"
+    }
+  }
+}
