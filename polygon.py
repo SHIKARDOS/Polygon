@@ -3,10 +3,12 @@ import argparse
 import hashlib
 import json
 import math
+import struct
 import wave
 from pathlib import Path
 
-VERSION = "0.1"
+VERSION = "0.1"  # compatible protocol/result field
+TOOL_VERSION = "0.2-dev"
 RATE = 48_000
 WIDTH = 3
 CHANNELS = 2
@@ -81,17 +83,80 @@ def generate(folder):
     return {"version": VERSION, "protocol": "FIXTURES", "verdict": "GENERATED", "files": hashes}
 
 
+# Bound metadata independently of the maximum 120 seconds of 24/48 PCM.
+MAX_WAVE_BYTES = RATE * FRAME_BYTES * 120 + 1024 * 1024
+PCM_GUID = bytes.fromhex("0100000000001000800000aa00389b71")
+
+
+def read_wave_with_digest(path):
+    """Read homogeneous, framed PCM and hash the exact bytes that were parsed."""
+    with path.open("rb") as stream:
+        raw = stream.read(MAX_WAVE_BYTES + 1)
+    if len(raw) > MAX_WAVE_BYTES:
+        raise ValueError("WAV exceeds the supported size")
+    if len(raw) < 12 or raw[:4] != b"RIFF" or raw[8:12] != b"WAVE":
+        raise ValueError("expected a little-endian RIFF WAVE file")
+    if struct.unpack_from("<I", raw, 4)[0] + 8 != len(raw):
+        raise ValueError("RIFF size does not match file length")
+    fmt = data = None
+    i = 12
+    while i < len(raw):
+        if i + 8 > len(raw):
+            raise ValueError("truncated WAV chunk header")
+        kind, size = struct.unpack_from("<4sI", raw, i)
+        start, stop = i + 8, i + 8 + size
+        i = stop + (size % 2)
+        if i > len(raw):
+            raise ValueError("truncated WAV chunk or missing pad byte")
+        if kind == b"fmt ":
+            if fmt is not None or size < 16:
+                raise ValueError("duplicate or short fmt chunk")
+            fmt = raw[start:stop]
+        elif kind == b"data":
+            if fmt is None or data is not None:
+                raise ValueError("data must follow a unique fmt and occur once")
+            data = raw[start:stop]
+    if fmt is None or data is None:
+        raise ValueError("fmt and data are required")
+
+    mode, channels, rate, byte_rate, alignment, bits = struct.unpack_from("<HHIIHH", fmt)
+    if (channels, rate, byte_rate, alignment, bits) != (
+        CHANNELS, RATE, RATE * FRAME_BYTES, FRAME_BYTES, WIDTH * 8
+    ):
+        raise ValueError("expected consistent stereo 24-bit 48 kHz PCM framing")
+    if mode == 1:
+        if len(fmt) != 16 and fmt[16:] != b"\0\0":
+            raise ValueError("unexpected PCM fmt extension")
+    elif mode == 0xfffe:
+        if len(fmt) != 40 or struct.unpack_from("<HHI", fmt, 16) != (22, 24, 3) or fmt[24:] != PCM_GUID:
+            raise ValueError("expected 24 valid bits, L/R mask and PCM subtype in extensible WAV")
+    else:
+        raise ValueError("expected integer PCM")
+    if not data or len(data) % FRAME_BYTES or len(data) > RATE * 120 * FRAME_BYTES:
+        raise ValueError("PCM must cover whole stereo frames and at most 120 seconds")
+    return data, sha(raw)
+
+
 def read_wave(path):
-    with wave.open(str(path), "rb") as wav:
-        if (wav.getnchannels(), wav.getsampwidth(), wav.getframerate()) != (CHANNELS, WIDTH, RATE):
-            raise ValueError("expected stereo 24-bit 48 kHz PCM WAV")
-        frames = wav.getnframes()
-        if wav.getcomptype() != "NONE" or frames > RATE * 120:
-            raise ValueError("expected uncompressed PCM and a capture of at most 120 seconds")
-        data = wav.readframes(frames)
-        if len(data) != frames * FRAME_BYTES:
-            raise ValueError("truncated WAV payload")
-    return data
+    return read_wave_with_digest(path)[0]
+
+
+def verify_fixture_manifest(manifest_path, raw_sha, reference_pcm):
+    """Check a caller-selected fixture manifest; do not infer its provenance."""
+    try:
+        with manifest_path.open("rb") as stream:
+            raw = stream.read(131073)
+        if len(raw) > 131072:
+            raise ValueError("fixture manifest exceeds the supported size")
+        manifest = json.loads(raw)
+        entry = manifest["files"]["pure.wav"]
+        if manifest["protocol"] != "FIXTURES":
+            raise ValueError("expected the FIXTURES manifest")
+        if raw_sha != entry["wav_sha256"] or canonical_sha(reference_pcm) != entry["pcm_le32_sha256"]:
+            raise ValueError("reference WAV or PCM SHA-256 does not match the manifest")
+    except (TypeError, KeyError, UnicodeDecodeError, json.JSONDecodeError) as error:
+        raise ValueError("invalid fixture manifest") from error
+    return {"status": "matches_selected_manifest", "manifest_sha256": sha(raw), "entry": "pure.wav"}
 
 
 def find_marker(audio, signature):
@@ -108,8 +173,11 @@ def find_marker(audio, signature):
     return first
 
 
-def pure(reference, capture, start_frame):
-    ref, observed = read_wave(reference), read_wave(capture)
+def pure(reference, capture, start_frame, reference_manifest=None):
+    ref, ref_sha = read_wave_with_digest(reference)
+    observed, capture_sha = read_wave_with_digest(capture)
+    verification = (verify_fixture_manifest(reference_manifest, ref_sha, ref)
+                    if reference_manifest is not None else {"status": "ad_hoc_unverified"})
     signature = marker(START)
     left = find_marker(ref, signature)
     right = find_marker(observed, signature) if start_frame is None else start_frame
@@ -131,7 +199,9 @@ def pure(reference, capture, start_frame):
     return {
         "version": VERSION, "protocol": "PURE-001", "verdict": "FAIL" if mismatched else "PASS",
         "frames_compared": PILOT_FRAMES, "reference_start_frame": left, "capture_start_frame": right,
-        "reference_sha256": sha(reference.read_bytes()), "capture_sha256": sha(capture.read_bytes()),
+        "reference_sha256": ref_sha, "capture_sha256": capture_sha,
+        "reference_verification": verification,
+        "scope": "declared marker-to-marker PCM region only",
         "mismatched_samples": mismatched, "first_mismatch": first,
     }
 
@@ -153,7 +223,7 @@ def rms_db(data, first, last):
 def gain(capture, boundary, switch_max, match_max):
     if not all(math.isfinite(v) and v >= 0 for v in (switch_max, match_max)):
         raise ValueError("tolerances must be finite nonnegative numbers")
-    data = read_wave(capture)
+    data, capture_sha = read_wave_with_digest(capture)
     windows = {"quiet": (-500, -250), "first": (0, 20), "early": (20, 100), "steady": (250, 750)}
     levels = {
         name: rms_db(data, boundary + left * RATE // 1000, boundary + right * RATE // 1000)
@@ -166,7 +236,7 @@ def gain(capture, boundary, switch_max, match_max):
     passed = all(abs(d) <= (match_max if name == "quiet" else switch_max) for name, ds in checks.items() for d in ds)
     return {
         "version": VERSION, "protocol": "GAIN-001", "verdict": "PASS" if passed else "FAIL",
-        "capture_sha256": sha(capture.read_bytes()), "boundary_frame": boundary,
+        "capture_sha256": capture_sha, "boundary_frame": boundary,
         "windows_ms": windows, "rms_dbfs_by_channel": levels, "difference_from_steady_db": checks,
         "switch_max_db": switch_max, "match_max_db": match_max,
     }
@@ -181,6 +251,7 @@ def main():
     exact.add_argument("reference", type=Path)
     exact.add_argument("capture", type=Path)
     exact.add_argument("--capture-start-frame", type=int)
+    exact.add_argument("--reference-manifest", type=Path, help="verify the reference WAV/PCM against the selected FIXTURES manifest")
     transition = commands.add_parser("gain")
     transition.add_argument("capture", type=Path)
     transition.add_argument("--boundary-frame", type=int, required=True)
@@ -191,11 +262,12 @@ def main():
         if args.protocol == "generate":
             report = generate(args.folder)
         elif args.protocol == "pure":
-            report = pure(args.reference, args.capture, args.capture_start_frame)
+            report = pure(args.reference, args.capture, args.capture_start_frame, args.reference_manifest)
         else:
             report = gain(args.capture, args.boundary_frame, args.switch_max_db, args.match_max_db)
     except (OSError, ValueError, EOFError, wave.Error) as error:
         report = {"version": VERSION, "verdict": "INVALID", "reason": str(error)}
+    report["tool_version"] = TOOL_VERSION
     print(json.dumps(report, indent=2))
     return {"PASS": 0, "GENERATED": 0, "FAIL": 1, "INVALID": 2}[report["verdict"]]
 

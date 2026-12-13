@@ -1,0 +1,372 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "POLYGON run passport 1.0",
+  "description": "The JSON Schema validates shape; passport.py additionally checks consistency. Neither verifies that the physical statements are true.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "run_id",
+    "started_utc",
+    "protocol",
+    "tool_revision",
+    "setup",
+    "decision_rule",
+    "capture",
+    "artifacts",
+    "comparison",
+    "path_result"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "run_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$",
+      "maxLength": 80
+    },
+    "started_utc": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,6})?Z$",
+      "maxLength": 27
+    },
+    "protocol": {
+      "enum": [
+        "PURE-001",
+        "GAIN-001",
+        "JOINT-001"
+      ]
+    },
+    "tool_revision": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "setup": {
+      "type": "object",
+      "required": [
+        "kind",
+        "player_build",
+        "device_model",
+        "os",
+        "dac_model",
+        "route",
+        "point",
+        "setting_notes",
+        "format"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "SYNTHETIC",
+            "DEVICE"
+          ]
+        },
+        "player_build": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "device_model": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "os": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "dac_model": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "route": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "point": {
+          "enum": [
+            "P0",
+            "P1",
+            "P2",
+            "P3",
+            "LOOPBACK",
+            "UNKNOWN"
+          ]
+        },
+        "setting_notes": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 800
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "format": {
+          "anyOf": [
+            {
+              "type": "object",
+              "required": [
+                "sample_rate_hz",
+                "channels",
+                "significant_bits",
+                "container_bits"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "sample_rate_hz": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 1536000
+                },
+                "channels": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 64
+                },
+                "significant_bits": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 64
+                },
+                "container_bits": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 64
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "decision_rule": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 800
+    },
+    "capture": {
+      "type": "object",
+      "required": [
+        "status",
+        "method",
+        "completeness",
+        "independent_hardware",
+        "positive_control",
+        "negative_control"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "enum": [
+            "VALID",
+            "INVALID",
+            "UNKNOWN"
+          ]
+        },
+        "method": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "completeness": {
+          "enum": [
+            "VERIFIED",
+            "NOT_VERIFIED",
+            "LOST",
+            "UNKNOWN"
+          ]
+        },
+        "independent_hardware": {
+          "type": "boolean"
+        },
+        "positive_control": {
+          "enum": [
+            "PASS",
+            "FAIL",
+            "NOT_RUN"
+          ]
+        },
+        "negative_control": {
+          "enum": [
+            "PASS",
+            "FAIL",
+            "NOT_RUN"
+          ]
+        }
+      }
+    },
+    "artifacts": {
+      "type": "object",
+      "required": [
+        "reference_sha256",
+        "capture_sha256",
+        "raw_capture_sha256",
+        "comparison_json_sha256"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "reference_sha256": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$",
+              "minLength": 64,
+              "maxLength": 64
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "capture_sha256": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$",
+              "minLength": 64,
+              "maxLength": 64
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "raw_capture_sha256": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$",
+              "minLength": 64,
+              "maxLength": 64
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "comparison_json_sha256": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$",
+              "minLength": 64,
+              "maxLength": 64
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "comparison": {
+      "type": "object",
+      "required": [
+        "verdict",
+        "reference"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "verdict": {
+          "enum": [
+            "PASS",
+            "FAIL",
+            "INVALID",
+            "NOT_RUN"
+          ]
+        },
+        "reference": {
+          "enum": [
+            "MATCHES_SELECTED_MANIFEST",
+            "HASH_CHECKED",
+            "UNVERIFIED",
+            "NOT_APPLICABLE",
+            "UNKNOWN"
+          ]
+        }
+      }
+    },
+    "path_result": {
+      "type": "object",
+      "required": [
+        "verdict",
+        "reason"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "verdict": {
+          "enum": [
+            "PASS_SW",
+            "PASS_WIRE",
+            "CRITERION_MET",
+            "FAIL",
+            "INVALID",
+            "NOT_RUN",
+            "SKIP",
+            "UNSUPPORTED"
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 800
+        }
+      }
+    }
+  }
+}
